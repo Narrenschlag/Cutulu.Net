@@ -159,7 +159,10 @@ public readonly partial struct Directory
 
         var result = new Directory[subs.Length];
         for (int i = 0; i < subs.Length; i++)
-            result[i] = new(SystemPath + "/" + subs[i] + "/");
+            result[i] = new(
+                (SystemPath.EndsWith('/') ? SystemPath : $"{SystemPath}/") +
+                (subs[i].EndsWith('/') ? subs[i] : $"{subs[i]}/")
+            );
 
         return result;
 #else
@@ -218,7 +221,11 @@ public readonly partial struct Directory
                 {
                     if (restrictExtensions == false)
                     {
-                        list.Add(new File(SystemPath + "/" + fileName));
+                        list.Add(new File(
+                            SystemPath.EndsWith('/') ?
+                            SystemPath + fileName :
+                            SystemPath + "/" + fileName
+                        ));
                     }
 
                     else

@@ -8,13 +8,13 @@ namespace Cutulu.Network
     using Protocols;
     using Core;
 
-    public partial class Connection(long uid, HostManager host, Sockets.TcpSocket socket, IPEndPoint endpoint) : ITagable
+    public partial class Connection : ITagable
     {
-        public Sockets.TcpSocket Socket { get; private set; } = socket;
-        public IPEndPoint EndPoint { get; private set; } = endpoint;
-        public HostManager Host { get; private set; } = host;
+        public Sockets.TcpSocket Socket { get; private set; }
+        public IPEndPoint EndPoint { get; private set; }
+        public HostManager Host { get; private set; }
 
-        public long UserId { get; private set; } = uid;
+        public long UserId { get; private set; }
 
         /// <summary> Keep in mind to lock(_listenerLock) for modification. This is not thread safe by default. </summary>
         public readonly HashSet<IListener> Listeners = [];
@@ -25,6 +25,29 @@ namespace Cutulu.Network
 
         public event Action<bool, short, byte[]> ReceivedByProtocol;
         public event Action<short, byte[]> Received;
+
+        public event Action<Connection> Disconnected;
+
+        public Connection(long uid, HostManager host, Sockets.TcpSocket socket, IPEndPoint endpoint)
+        {
+            Socket = socket;
+            UserId = uid;
+
+            EndPoint = endpoint;
+            Host = host;
+
+            socket.Disconnected += _Disconnected;
+        }
+
+        ~Connection()
+        {
+            if (Socket is not null) Socket.Disconnected -= _Disconnected;
+        }
+
+        private void _Disconnected(Sockets.TcpSocket socket)
+        {
+            Disconnected?.Invoke(this);
+        }
 
         /// <summary>
         /// Kicks/Cancels connection from host side.

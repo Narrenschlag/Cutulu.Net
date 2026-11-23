@@ -22,6 +22,7 @@ public static class Path
     public static string GetFileNameWithoutExtension(string path)
     => System.IO.Path.GetFileNameWithoutExtension(path);
 
+    /// <summary> Returns the extension (including the period ".") of the specified path string. </summary>
     public static string GetExtension(string path)
     => System.IO.Path.GetExtension(path);
 }
