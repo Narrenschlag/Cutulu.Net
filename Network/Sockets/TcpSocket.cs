@@ -25,7 +25,7 @@ public partial class TcpSocket
 
     public bool Poll() => IsConnected && Socket.Poll(-1, SelectMode.SelectError) == false;
 
-    public async Task ClearBuffer() => await Receive(Socket.Available);
+    public async Task ClearBuffer() => await Receive(Socket?.Available ?? 0);
 
     public string Address { get; private set; }
     public int Port { get; private set; }
